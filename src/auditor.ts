@@ -35,7 +35,13 @@ export function lintCiWorkflow(content: string, fileLabel = ".github/workflows/c
     if (retMatch && Number(retMatch[1]) > 30) {
       findings.push({ file: fileLabel, line: lineNo, rule: "CIQ005-LONG-ARTIFACT-RETENTION", severity: "low", message: `Artifact retention-days=${retMatch[1]} inflates GitHub storage billing.`, fix: "Set retention-days: 7 or 14 for CI build artifacts." });
     }
-    if (/\bfetch-depth\s*:\s*0\b/.test(trimmed)) {
+        if (/\bruns-on\s*:\s*.*windows/i.test(trimmed)) {
+      findings.push({ file: fileLabel, line: lineNo, rule: "CIQ007-EXPENSIVE-WINDOWS-RUNNER", severity: "medium", message: "Windows GitHub-hosted runner costs 2x Linux runner minutes.", fix: "Prefer ubuntu-latest unless Windows-specific builds/tests are required." });
+    }
+    if (/\bnpm\s+install\b/.test(trimmed) && !/\bnpm\s+ci\b/.test(trimmed)) {
+      findings.push({ file: fileLabel, line: lineNo, rule: "CIQ008-NPM-INSTALL-SLOWER-IN-CI", severity: "low", message: "npm install in CI is slower and less deterministic than npm ci.", fix: "Replace npm install with npm ci in CI jobs." });
+    }
+if (/\bfetch-depth\s*:\s*0\b/.test(trimmed)) {
       findings.push({ file: fileLabel, line: lineNo, rule: "CIQ006-FULL-GIT-HISTORY-CLONE", severity: "low", message: "actions/checkout fetch-depth: 0 clones entire git history on every run.", fix: "Keep default shallow clone (fetch-depth: 1) unless release/blame tools require full history." });
     }
   });

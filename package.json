@@ -1,6 +1,6 @@
 {
   "name": "@farryq/ciquotaguard",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Zero-dependency local CI/CD Cost, Runner & Timeout auditor for GitHub Actions — catches missing timeout-minutes, 10x macOS runner waste, missing concurrency cancel-in-progress, missing caches & long artifact retention.",
   "type": "module",
   "license": "MIT",
