@@ -79,6 +79,37 @@ export function auditPath(targetPath: string): AuditReport {
   return buildReport(findings, files.length);
 }
 
+export interface WorkflowBillEstimate {
+  runnerMultiplier: number;
+  estimatedMinutesPerRun: number;
+  monthlyBillableMinutes: number;
+  monthlyUsd: number;
+  ubuntuAlternativeUsd: number;
+  potentialMonthlySavingsUsd: number;
+}
+
+export function estimateWorkflowMonthlyBill(
+  workflowYaml: string,
+  runsPerMonth = 300,
+  avgMinutesPerJob = 5
+): WorkflowBillEstimate {
+  const isMac = /\bruns-on\s*:\s*.*macos/i.test(workflowYaml);
+  const isWin = /\bruns-on\s*:\s*.*windows/i.test(workflowYaml);
+  const multiplier = isMac ? 10 : isWin ? 2 : 1;
+  const ratePerMinUsd = 0.008;
+  const monthlyBillableMinutes = Math.round(runsPerMonth * avgMinutesPerJob * multiplier);
+  const monthlyUsd = Number((monthlyBillableMinutes * ratePerMinUsd).toFixed(2));
+  const ubuntuAlternativeUsd = Number((runsPerMonth * avgMinutesPerJob * ratePerMinUsd).toFixed(2));
+  return {
+    runnerMultiplier: multiplier,
+    estimatedMinutesPerRun: avgMinutesPerJob,
+    monthlyBillableMinutes,
+    monthlyUsd,
+    ubuntuAlternativeUsd,
+    potentialMonthlySavingsUsd: Number(Math.max(0, monthlyUsd - ubuntuAlternativeUsd).toFixed(2)),
+  };
+}
+
 export function buildDemoReport(): AuditReport {
   const demo = `name: CI
 on: [push, pull_request]
